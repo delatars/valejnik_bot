@@ -1,9 +1,26 @@
-**/__pycache__
+# virtualenvs
+.venv/
+venv/
+
+# python bytecode
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# build artefacts
 build/
-*.egg-info
-debian/.debhelper
-debian/backend
-debian/backend.*.debhelper
-debian/backend.debhelper.log
-.pybuild/
-.idea
+dist/
+
+# secrets
+.env
+
+# tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
