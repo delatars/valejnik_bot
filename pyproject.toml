@@ -1,0 +1,102 @@
+[project]
+name = "valejnik-bot"
+version = "1.0.0"
+description = "Telegram meme moderation bot"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.30.0",
+    "pydantic-settings>=2.15.0",
+    "redis[hiredis]>=8.1.0",
+    "uvloop>=0.21 ; sys_platform != 'win32'",
+]
+
+[project.scripts]
+valejnik-bot = "valejnik_bot.app:run"
+
+[build-system]
+requires = ["uv_build>=0.9.11,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "fakeredis[lua]>=2.37.0",
+    "mypy>=2.3.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.2",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 99
+src = ["src", "tests"]
+extend-exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["F","E","W","I","UP","B","ASYNC","S","A","C4","DTZ","T10","EM","ISC",
+          "LOG","G","INP","PIE","T20","PT","RSE","RET","SLF","SIM","TID","TC",
+          "ARG","PTH","N","PERF","PL","FURB","TRY","RUF"]
+ignore = ["TRY003","EM101","EM102","PLR0913","ISC001","COM812",
+          "RUF001","RUF002","RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101","PLR2004","SLF001","ARG001","ARG002","INP001"]
+"tests/mocked_bot.py" = ["S101","ASYNC109","ARG002","PLR0913","PLR0917"]
+"src/valejnik_bot/texts.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["valejnik_bot"]
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = [
+    "pydantic.BaseModel",
+    "pydantic_settings.BaseSettings",
+    "aiogram.filters.callback_data.CallbackData",
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+strict = true
+warn_unreachable = true
+show_error_codes = true
+pretty = true
+
+[[tool.mypy.overrides]]
+module = ["fakeredis.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.mocked_bot"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_calls = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q --strict-markers --strict-config"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["src/valejnik_bot"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]

@@ -1,0 +1,49 @@
+name: valejnik
+
+services:
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --save
+      - "900 1"
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: valejnik-bot:local
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      VALEJNIK_REDIS_URL: redis://redis:6379/0
+      VALEJNIK_LOG_LEVEL: ${VALEJNIK_LOG_LEVEL:-INFO}
+      TZ: Europe/Moscow
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  redis-data:
